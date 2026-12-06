@@ -1,0 +1,15 @@
+{
+  "_comment": "Reference template for Google Cloud's first-party hosted Knowledge Catalog Remote MCP Server (stateless MCP 2026-07-28). Docs: https://docs.cloud.google.com/knowledge-catalog/docs/use-remote-mcp. Replace YOUR_GCP_PROJECT_ID and supply a short-lived Google OAuth2 token via `gcloud auth print-access-token` (never commit real tokens). Note: `tools/list` works unauthenticated; tool invocations require `roles/mcp.toolUser`, `roles/dataplex.catalogViewer` (or content roles), and `x-goog-user-project`.",
+  "mcpServers": {
+    "google-cloud-knowledge-catalog": {
+      "transport": "streamable-http",
+      "url": "https://dataplex.googleapis.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${GOOGLE_OAUTH_ACCESS_TOKEN}",
+        "x-goog-user-project": "${GOOGLE_CLOUD_PROJECT}",
+        "MCP-Protocol-Version": "2026-07-28",
+        "Accept": "application/json"
+      }
+    }
+  }
+}
