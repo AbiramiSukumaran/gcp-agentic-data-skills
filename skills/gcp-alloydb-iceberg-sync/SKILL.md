@@ -25,6 +25,7 @@ Audit, design, and configure **BigQuery and Apache Iceberg integration** inside 
    - The `bigquery_fdw` foreign server **must be named `bigquery_server`** for `alloydb_sync` to work.
    - Always bind **`roles/bigquery.readSessionUser`** on the per-cluster `serviceAccountEmail` — missing `bigquery.readsessions.getData` returns **silent empty results with no error**.
    - Run `CREATE EXTENSION IF NOT EXISTS alloydb_sync CASCADE;` in its **own committed transaction**.
+   - **Sync only 3-part native BigQuery tables (`project.dataset.table`) with `alloydb_sync`:** Do NOT pass logical BigQuery `VIEW`s (Storage Read API fails with `non-table entities cannot be read with the storage API`) or 4-part Iceberg strings (`project.catalog.namespace.table` fails with `Invalid project ID '<project>.<catalog>'`). Materialize views or 4-part Iceberg tables into a native 3-part BigQuery serving table first.
    - Never run raw `DROP TABLE` on a periodic sync table — always call `alloydb_sync.delete_bq_sync_table('<schema.table>')`.
    - For direct `USING iceberg` (Preview), BigLake catalogs **must use `end-user` credential mode** (not `vended-credentials`), tables must have **no schema migration and no v2 delete files**, and `bl://` URIs use **`databases/`** (not `namespaces/`).
 5. **Progressive disclosure:** Read [`./references/patterns_and_type_mapping.md`](./references/patterns_and_type_mapping.md) for type mappings and decision criteria, and [`./references/troubleshooting.md`](./references/troubleshooting.md) when resolving errors.
@@ -35,7 +36,7 @@ Audit, design, and configure **BigQuery and Apache Iceberg integration** inside 
 ## Step 1 — Choose the Right Integration Pattern(s)
 Use [`./references/patterns_and_type_mapping.md`](./references/patterns_and_type_mapping.md) to match the workload:
 - **`bigquery_fdw` (Live Federation):** Real-time in-place reads with filter/aggregate pushdown. Supports governed BigQuery views, `vended-credentials` BigLake catalogs, and schema-evolved Iceberg tables (`dataset 'catalog.namespace'`).
-- **`alloydb_sync` (Managed Sync, PG 18 only):** Local PostgreSQL storage for sub-ms/low-ms OLTP reads and high concurrency:
+- **`alloydb_sync` (Managed Sync, PG 18 only):** Local PostgreSQL storage for sub-ms/low-ms OLTP reads and high concurrency (requires 3-part native BigQuery tables; materialize views or 4-part Iceberg tables first):
   - `import_bq_table` → one-time **writable** independent copy.
   - `create_bq_sync_table` → scheduled **read-only** mirror (single whole-unit `refresh_interval`, e.g., `'1 hour'`, `'12 hours'`, `'30 minutes'`; `on_exists = 'replace'`).
 - **`USING iceberg` + Columnar Engine (Direct Access, Preview, PG 18+):** Direct Parquet reads from GCS (`gs://...`) or `end-user` BigLake catalogs (`bl://projects/<P>/catalogs/<C>/databases/<NS>/tables/<T>`), accelerated in memory via `google_columnar_engine_add()` → `Custom Scan (ColumnarScan)`.
@@ -65,7 +66,7 @@ Only after explicit user confirmation, re-run with `--apply` (note: updating dat
 ---
 
 ## Step 3 — Generate Verified PostgreSQL 18 SQL
-Use the zero-dependency generator (validates single whole-unit `refresh_interval` constraints automatically):
+Use the zero-dependency generator (validates single whole-unit `refresh_interval` constraints and 3-part dataset names automatically):
 
 **Foreign Data Wrapper (`bigquery_fdw`):**
 ```bash
@@ -77,9 +78,9 @@ python3 <skill-dir>/scripts/render_alloydb_sql.py \
   --dest-table public.ft_my_table \
   --user postgres
 ```
-*(For 4-part BigLake Iceberg tables via BigQuery, pass `--dataset my_catalog.my_namespace`.)*
+*(For 4-part BigLake Iceberg tables via `bigquery_fdw`, pass `--dataset my_catalog.my_namespace`.)*
 
-**One-time writable import (`alloydb_sync`):**
+**One-time writable import (`alloydb_sync` — 3-part native BigQuery table):**
 ```bash
 python3 <skill-dir>/scripts/render_alloydb_sql.py \
   --mode sync-once \
@@ -90,13 +91,13 @@ python3 <skill-dir>/scripts/render_alloydb_sql.py \
   --pk id
 ```
 
-**Periodic read-only mirror (`alloydb_sync`):**
+**Periodic read-only mirror (`alloydb_sync` — 3-part native BigQuery table):**
 ```bash
 python3 <skill-dir>/scripts/render_alloydb_sql.py \
   --mode sync-periodic \
   --project "${PROJECT_ID}" \
-  --dataset my_catalog.my_namespace \
-  --table inventory \
+  --dataset my_dataset \
+  --table inventory_snapshot \
   --dest-table public.inventory_mirror \
   --interval "1 hour" \
   --pk warehouse_id,sku
