@@ -99,14 +99,28 @@ SELECT * FROM {args.dest_table} LIMIT 10;
 """
 
 
+def validate_sync_dataset(dataset: str) -> None:
+    if "." in dataset:
+        sys.exit(
+            f"Error: --dataset '{dataset}' contains a dot (4-part Catalog.Namespace).\n"
+            "alloydb_sync parses the source string strictly as 3-part `project.dataset.table` and fails\n"
+            "with `Invalid project ID '<project>.<catalog>'` on 4-part strings.\n"
+            "Fix: materialize the 4-part Iceberg table into a native 3-part BigQuery serving table first\n"
+            "(`CREATE OR REPLACE TABLE project.dataset.serving_tbl AS SELECT * FROM project.catalog.ns.tbl`),\n"
+            "then pass `--dataset dataset --table serving_tbl`."
+        )
+
+
 def render_sync_once(args) -> str:
     if not args.dataset or not args.table:
         sys.exit("Error: --dataset and --table are required for --mode sync-once.")
+    validate_sync_dataset(args.dataset)
     fqn = f"{args.project}.{args.dataset}.{args.table}"
     pk_arr = format_pk_array(args.pk)
     pk_line = f",\n  {pk_arr}" if pk_arr else ""
     return f"""-- Pattern: One-Time Writable Import (alloydb_sync, PostgreSQL 18 only)
 -- Prerequisite: `bigquery_server` foreign server must exist (run --mode fdw first).
+-- NOTE: Source MUST be a 3-part native BigQuery TABLE (not a logical VIEW; Storage Read API rejects views).
 -- IMPORTANT: Run CREATE EXTENSION in its OWN committed transaction!
 CREATE EXTENSION IF NOT EXISTS alloydb_sync CASCADE;
 
@@ -125,12 +139,14 @@ FROM alloydb_sync.job_status;
 def render_sync_periodic(args) -> str:
     if not args.dataset or not args.table:
         sys.exit("Error: --dataset and --table are required for --mode sync-periodic.")
+    validate_sync_dataset(args.dataset)
     interval = validate_refresh_interval(args.interval)
     fqn = f"{args.project}.{args.dataset}.{args.table}"
     pk_arr = format_pk_array(args.pk)
     pk_line = f",\n  {pk_arr}" if pk_arr else ""
     return f"""-- Pattern: Periodic Read-Only Mirror (alloydb_sync, PostgreSQL 18 only)
 -- Prerequisite: `bigquery_server` foreign server must exist (run --mode fdw first).
+-- NOTE: Source MUST be a 3-part native BigQuery TABLE (not a logical VIEW; Storage Read API rejects views).
 -- IMPORTANT: Run CREATE EXTENSION in its OWN committed transaction!
 CREATE EXTENSION IF NOT EXISTS alloydb_sync CASCADE;
 
