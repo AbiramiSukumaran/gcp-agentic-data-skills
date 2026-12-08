@@ -25,6 +25,7 @@ Close the semantic gap in **any active repository and Google Cloud project** by 
 3. **Critical location rule:** Knowledge Catalog entry paths require **lowercase** locations matching the BigQuery dataset location (`us` for `US`, `eu` for `EU`, or single region like `us-central1`).
 4. **Never commit secrets:** Use `gcloud auth print-access-token` at runtime; never store OAuth tokens, real project IDs, or personal emails in committed files.
 5. **Progressive disclosure:** Read [`./references/okf_v02_template_guide.md`](./references/okf_v02_template_guide.md) when authoring OKF v0.2 or Object Tables, and [`./references/troubleshooting.md`](./references/troubleshooting.md) when resolving errors.
+6. **Schema-First & No-Improvised-SQL Rule:** NEVER guess table names, column names, or enum values from prose. Only reference identifiers directly observed in workspace `.sql`/`.py`/`.ipynb` files, `INFORMATION_SCHEMA.COLUMNS`, or `LookupContext` / Remote MCP responses; use explicit `<PLACEHOLDER>` tokens when offline, and validate generated SQL via `bq query --use_legacy_sql=false --dry_run`.
 
 ---
 
