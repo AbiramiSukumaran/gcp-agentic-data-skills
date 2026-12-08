@@ -7,8 +7,8 @@
 | **Execution Path** | BigQuery Storage Read API (in place) | Background worker streams BigQuery → local heap | Direct Parquet reads from GCS / `bl://` via Columnar Engine |
 | **Freshness** | Real-time | Static (`import_bq_table`) or scheduled mirror (`create_bq_sync_table`) | Latest snapshot (direct scan) or cached snapshot (`refresh()`) |
 | **Write Mode** | Read-only | **Writable** (`import_bq_table`) / Read-only (`create_bq_sync_table`) | Read-only (`SELECT` only) |
-| **BigLake `vended-credentials`?** | Yes (via `dataset 'catalog.namespace'`) | Yes (via `project.catalog.namespace.table`) | **No** (`end-user` mode only) |
-| **Schema-evolved Iceberg / v2 deletes?** | Yes (via BigQuery) | Yes (via BigQuery) | **No** (un-migrated schema, no v2 delete files or v3 deletion vectors) |
+| **BigLake `vended-credentials`?** | Yes (via `dataset 'catalog.namespace'`) | Via materialized 3-part BQ serving table *(4-part strings & logical views fail)* | **No** (`end-user` mode only) |
+| **Schema-evolved Iceberg / v2 deletes?** | Yes (via BigQuery) | Via materialized 3-part BQ serving table | **No** (un-migrated schema, no v2 delete files or v3 deletion vectors) |
 | **Concurrency / Latency** | Pushdown analytical latency | Low-ms OLTP reads; scales across AlloyDB read pools | Fast streaming scan or in-memory `Custom Scan (ColumnarScan)` |
 | **Required Flag(s)** | `bigquery_fdw.enabled=on` | `alloydb_sync.enabled=on` (+ `bigquery_fdw.enabled=on`) | `google_columnar_engine.enabled=on`, `google_columnar_engine.enable_iceberg_reads=on` |
 
