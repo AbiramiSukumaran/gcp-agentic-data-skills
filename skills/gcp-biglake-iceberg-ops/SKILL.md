@@ -22,6 +22,7 @@ Audit, configure, query, and troubleshoot **multi-engine zero-copy Apache Iceber
 3. **Preserve Credential Vending least privilege:** Analysts should receive BigLake catalog roles (`roles/biglake.viewer` / `editor` / `admin`)—**not** blanket GCS bucket permissions. Only the auto-provisioned `biglake-service-account` needs `roles/storage.objectUser` on the warehouse bucket to mint short-lived tokens.
 4. **Enforce location alignment:** The GCS warehouse bucket location and BigLake `--primary-location` (lowercase, e.g., `us`) **must** match the target BigQuery dataset location (`US`) so BigQuery 4-part `P.C.N.T.` zero-copy joins do not fail with cross-location errors.
 5. **Progressive disclosure:** Read [`./references/bq_pcnt_and_timetravel.md`](./references/bq_pcnt_and_timetravel.md) when writing SQL or planning AWS Glue federation, and [`./references/troubleshooting.md`](./references/troubleshooting.md) when resolving errors.
+6. **Schema-First & No-Improvised-SQL Rule:** NEVER guess catalog, namespace, table, or column names from prose. Inspect actual Iceberg schemas via `scripts/inspect_iceberg_vended.py` or BigQuery `INFORMATION_SCHEMA.COLUMNS` (or read local SQL/Spark files) before writing queries; use explicit `<PLACEHOLDER>` tokens when offline, and validate BigQuery SQL via `bq query --use_legacy_sql=false --dry_run`.
 
 ---
 
