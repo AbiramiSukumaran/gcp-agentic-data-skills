@@ -120,6 +120,7 @@ def check_skills() -> list[Path]:
         assert name == sdir.name, f"{skill_md}: frontmatter name '{name}' != dir name '{sdir.name}'"
         assert SKILL_NAME_RE.match(name), f"{skill_md}: name '{name}' must be lowercase hyphenated"
         assert len(desc) >= 60, f"{skill_md}: description too short ({len(desc)} chars)"
+        assert "Schema-First" in text, f"{skill_md}: missing Schema-First & No-Improvised-SQL guardrail"
 
         # Verify all local Markdown links (outside fenced code templates) stay inside this skill folder
         for md_file in sorted(sdir.rglob("*.md")):
