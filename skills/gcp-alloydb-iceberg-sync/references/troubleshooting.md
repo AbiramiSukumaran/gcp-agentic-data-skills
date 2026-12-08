@@ -47,3 +47,9 @@ Read this file only when encountering an error.
     - **Fix:** Delete periodic sync tables via `delete_bq_sync_table()` and wait 10s, or run `DROP DATABASE <db> WITH (FORCE);`.
 13. **Large `alloydb_sync` import hits temporary file size limit:**
     - **Fix:** Increase the instance's `temp_file_limit` (and optionally `work_mem`) database flag.
+14. **`alloydb_sync.job_status` fails with `non-table entities cannot be read with the storage API`:**
+    - **Cause:** `alloydb_sync` streams rows via the BigQuery Storage Read API, which cannot read a logical BigQuery `VIEW` directly.
+    - **Fix:** Materialize the view into a native BigQuery table first (`CREATE OR REPLACE TABLE \`<PROJECT>.<DATASET>.<SERVING_TABLE>\` AS SELECT * FROM \`<PROJECT>.<DATASET>.<VIEW>\`;`), then run `import_bq_table` / `create_bq_sync_table` against that table.
+15. **`alloydb_sync.job_status` fails with `Invalid project ID '<project>.<catalog>'`:**
+    - **Cause:** `alloydb_sync` parses the source string strictly as 3-part `project.dataset.table`; passing a 4-part BigLake Iceberg string (`project.catalog.namespace.table`) causes the parser to treat `<project>.<catalog>` as the project ID.
+    - **Fix:** Materialize the 4-part Iceberg table into a 3-part native BigQuery serving table first (`CREATE OR REPLACE TABLE \`<PROJECT>.<DATASET>.<SERVING_TABLE>\` AS SELECT * FROM \`<PROJECT>.<CATALOG>.<NAMESPACE>.<TABLE>\`;`), remove any failed mirror registration with `SELECT alloydb_sync.delete_bq_sync_table('<schema.table>');`, and sync from the 3-part table.
