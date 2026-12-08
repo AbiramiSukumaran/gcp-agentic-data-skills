@@ -21,6 +21,7 @@ Help the user audit, route, scaffold, and harden data science workloads in **the
 3. **Never leak secrets:** Read `PROJECT_ID`, `REGION`, and dataset names from environment variables, `.env` (gitignored), or `gcloud config get-value project`. Never commit real project IDs, emails, or tokens.
 4. **Never assume custom Colab Enterprise runtime templates:** In BigQuery Studio UI, default to **Connect → Default runtime** (`e2-standard-4`). Only create a clean template if the user's org policy disables defaults or they explicitly ask to run via `gcloud colab` CLI.
 5. **Progressive disclosure:** Only read [`./references/engine_routing_and_guardrails.md`](./references/engine_routing_and_guardrails.md) when designing prompts/guardrails, and [`./references/troubleshooting.md`](./references/troubleshooting.md) when debugging an error.
+6. **Schema-First & No-Improvised-SQL Rule:** NEVER guess table or column names from prose or context. Only reference identifiers directly observed in local `.sql`/`.py`/`.ipynb` files or live BigQuery `INFORMATION_SCHEMA.COLUMNS`; use explicit `<PLACEHOLDER>` tokens when offline, and compile-check generated SQL with `bq query --use_legacy_sql=false --dry_run` before presenting it as verified.
 
 ---
 
