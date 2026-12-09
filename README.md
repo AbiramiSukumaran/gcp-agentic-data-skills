@@ -1,6 +1,6 @@
 # Google Cloud Agentic Data Science Skills
 
-> **Standalone, self-contained Agent Skills** you can install directly into **any** repository and run against **your own** Google Cloud project, BigQuery datasets, Knowledge Catalog Context Sets, and BigLake Apache Iceberg catalogs.
+> **Standalone, self-contained Agent Skills** you can install directly into **any** repository and run against **your own** Google Cloud project, BigQuery datasets, Knowledge Catalog Context Sets, BigLake Apache Iceberg catalogs, AlloyDB clusters, and Cloud Run multi-agent data apps.
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
@@ -8,9 +8,9 @@
 
 Each skill under `skills/` is **100% self-contained** (`SKILL.md` + `scripts/` + `references/`) and works directly inside Antigravity, Claude Code, Cursor, Codex, or Gemini CLI without external boilerplate:
 
-1. **Parameterized helper scripts** — SQL/notebook static auditors, a `LookupContext` REST API client, a hosted Remote MCP inspector, a PyIceberg vended-credential inspector, and read-only-first IAM/catalog auditors.
-2. **Verified, copy-ready templates** — Colab Enterprise Custom Instructions, Open Knowledge Format (OKF v0.2) structure, Dataproc Serverless `2.3` Iceberg properties, and BigQuery 4-part `P.C.N.T.` & Time Travel audit SQL.
-3. **Production Google Cloud guardrails** — Knowledge Catalog 3-identity IAM matrix, lowercase location normalization (`us`/`eu`), Preview `curate-tmp` evaluation-set caveat, `--condition=None` IAM bindings, Dataproc `GoogleAuthManager` runtime version requirements, VPC Private Google Access checks, and async BigLake catalog service account propagation retries.
+1. **Parameterized helper scripts** — SQL/notebook static auditors, a `LookupContext` REST API client, a hosted Remote MCP inspector, a PyIceberg vended-credential inspector, an AlloyDB SQL renderer, an MCP Toolbox `tools.yaml` static auditor, and read-only-first IAM/catalog auditors.
+2. **Verified, copy-ready templates** — Colab Enterprise Custom Instructions, Open Knowledge Format (OKF v0.2) structure, Dataproc Serverless `2.3` Iceberg properties, BigQuery 4-part `P.C.N.T.` & Time Travel audit SQL, AlloyDB `bigquery_fdw` / `alloydb_sync` / `USING iceberg` SQL, and MCP Toolbox v1+ multi-document YAML + Google ADK patterns.
+3. **Production Google Cloud guardrails** — Schema-First & No-Improvised-SQL enforcement, Knowledge Catalog 3-identity IAM matrix, lowercase location normalization (`us`/`eu`), `--condition=None` IAM bindings, Dataproc `GoogleAuthManager` runtime requirements, async BigLake SA propagation retries, `readOnlyHint: true` MCP Toolbox checks, `GOOGLE_CLOUD_LOCATION="global"` for Gemini 3.x, and Cloud Run Secret Manager password injection.
 
 ---
 
@@ -21,10 +21,8 @@ Each skill under `skills/` is **100% self-contained** (`SKILL.md` + `scripts/` +
 | [`gcp-bq-ds-workflow`](skills/gcp-bq-ds-workflow/SKILL.md) | Audit BigQuery SQL, Python, and notebooks; route workloads across Data Canvas, pandas, BigFrames 2.0, BQML, and Managed Spark 4.0 | *"Audit my BigQuery notebooks and SQL, and recommend pandas vs BigFrames 2.0 vs BQML vs Spark 4.0"* |
 | [`gcp-knowledge-grounding`](skills/gcp-knowledge-grounding/SKILL.md) | Scan SQL/code for undocumented or coded columns, verify Dataplex 3-identity IAM, call `LookupContext` & Remote MCP, index PDFs via Object Tables, and prep OKF v0.2 Context Sets | *"Scan my SQL for undocumented columns, check Dataplex IAM, and fetch Knowledge Catalog context"* |
 | [`gcp-biglake-iceberg-ops`](skills/gcp-biglake-iceberg-ops/SKILL.md) | Audit or provision BigLake Iceberg REST Catalogs (`vended-credentials`), render Spark `2.3` configs, inspect snapshots via PyIceberg, and write 4-part `P.C.N.T.` / Time Travel SQL | *"Audit my BigLake Iceberg catalog with vended credentials, generate Spark 2.3 props, or build a Time Travel query"* |
-
-### Roadmap
-- **`gcp-alloydb-iceberg-sync`** *(planned)* — Connect AlloyDB instances to existing BigLake Iceberg catalogs (`USING iceberg`) and validate sync & IAM.
-- **`gcp-adk-mcp-java-scaffold`** *(planned)* — Scaffold an ADK + MCP Toolbox (Java) multi-agent module inside Maven/Gradle projects.
+| [`gcp-alloydb-iceberg-sync`](skills/gcp-alloydb-iceberg-sync/SKILL.md) | Audit AlloyDB PostgreSQL 18 flags & per-cluster IAM; generate verified SQL for `bigquery_fdw`, `alloydb_sync` (one-time & periodic mirrors), and direct `USING iceberg` + Columnar Engine | *"Audit my AlloyDB PG 18 cluster for BigQuery sync, or generate SQL for bigquery_fdw and USING iceberg"* |
+| [`gcp-adk-mcp-data-agent`](skills/gcp-adk-mcp-data-agent/SKILL.md) | Audit MCP Toolbox v1+ `tools.yaml` configs (`readOnlyHint`, least-privilege isolation), wire Google ADK multi-agent apps on Gemini Enterprise Agent Platform, and deploy securely on Cloud Run | *"Audit my MCP Toolbox tools.yaml and build an ADK multi-agent data app for Cloud Run"* |
 
 ---
 
@@ -93,7 +91,15 @@ gcp-agentic-data-skills/
 │   │   ├── SKILL.md
 │   │   ├── scripts/
 │   │   └── references/
-│   └── gcp-biglake-iceberg-ops/               # BigLake REST Catalog, Spark 2.3 & PyIceberg
+│   ├── gcp-biglake-iceberg-ops/               # BigLake REST Catalog, Spark 2.3 & PyIceberg
+│   │   ├── SKILL.md
+│   │   ├── scripts/
+│   │   └── references/
+│   ├── gcp-alloydb-iceberg-sync/              # AlloyDB PG 18: bigquery_fdw, alloydb_sync & USING iceberg
+│   │   ├── SKILL.md
+│   │   ├── scripts/
+│   │   └── references/
+│   └── gcp-adk-mcp-data-agent/                # Google ADK, MCP Toolbox v1+ & Cloud Run
 │       ├── SKILL.md
 │       ├── scripts/
 │       └── references/
